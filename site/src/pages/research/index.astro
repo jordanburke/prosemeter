@@ -67,7 +67,7 @@ const judges = judgeAgreement()
           pct1(ctrl.jargonPct - rules.jargonPct)
         } points and sentence-simplicity rose {pct1(rules.sentenceSimplicity - ctrl.sentenceSimplicity)} points.
       </p>
-      <a href={`/research/${byId("control-arm")!.data.slug}`}>{byId("control-arm")!.data.title} →</a>
+      <a href={`/research/${byId("control-arm")!.data.slug}/`}>{byId("control-arm")!.data.title} →</a>
     </div>
 
     <div class="result">
@@ -77,7 +77,7 @@ const judges = judgeAgreement()
         fixed cut {cut(r5l, r5ctrl)}% off the control against the spelled-out sentence's {cut(r5e, r5ctrl)}%, while tying
         it on jargon, sentence-simplicity, grade band and clarity.
       </p>
-      <a href={`/research/${byId("bluf-as-a-label")!.data.slug}`}>{byId("bluf-as-a-label")!.data.title} →</a>
+      <a href={`/research/${byId("bluf-as-a-label")!.data.slug}/`}>{byId("bluf-as-a-label")!.data.title} →</a>
     </div>
 
     <div class="result">
@@ -86,7 +86,7 @@ const judges = judgeAgreement()
         “Avoid jargon” does not reduce jargon. Naming the swap — use over utilize, start over initiate — does. The vague
         instruction lands most of the length win and almost none of the vocabulary win.
       </p>
-      <a href={`/research/${byId("instruction-register")!.data.slug}`}>{byId("instruction-register")!.data.title} →</a>
+      <a href={`/research/${byId("instruction-register")!.data.slug}/`}>{byId("instruction-register")!.data.title} →</a>
     </div>
   </div>
 
@@ -102,7 +102,7 @@ const judges = judgeAgreement()
         instruction.
       </p>
       <p><strong>A high score is not a correctness signal. Verify facts separately.</strong></p>
-      <a href={`/research/${byId("qualifier-carveout")!.data.slug}`}>{byId("qualifier-carveout")!.data.title} →</a>
+      <a href={`/research/${byId("qualifier-carveout")!.data.slug}/`}>{byId("qualifier-carveout")!.data.title} →</a>
     </div>
 
     {
@@ -122,7 +122,7 @@ const judges = judgeAgreement()
             at, the two arms differ by at most {pct1(loop.largestUnmarkedGain)} points in either direction.{" "}
             <strong>The loop moves what it measures.</strong>
           </p>
-          <a href={`/research/${byId("revision-loop")!.data.slug}`}>{byId("revision-loop")!.data.title} →</a>
+          <a href={`/research/${byId("revision-loop")!.data.slug}/`}>{byId("revision-loop")!.data.title} →</a>
         </div>
       )
     }
@@ -134,7 +134,7 @@ const judges = judgeAgreement()
         fix that failure moved the composite by half a point. The instrument cannot see the thing, so it cannot score
         the fix — it can only price it.
       </p>
-      <a href={`/research/${byId("bluf-as-a-label")!.data.slug}`}>{byId("bluf-as-a-label")!.data.title} →</a>
+      <a href={`/research/${byId("bluf-as-a-label")!.data.slug}/`}>{byId("bluf-as-a-label")!.data.title} →</a>
     </div>
   </div>
 
@@ -148,7 +148,7 @@ const judges = judgeAgreement()
         instructions while the spread <em>inside</em> a single instruction was about 15 points — so no composite gap in
         it meant anything. The dimensions moved two to three times over the same answers.
       </p>
-      <a href={`/research/${byId("instruction-register")!.data.slug}`}>{byId("instruction-register")!.data.title} →</a>
+      <a href={`/research/${byId("instruction-register")!.data.slug}/`}>{byId("instruction-register")!.data.title} →</a>
     </div>
 
     {
@@ -168,7 +168,7 @@ const judges = judgeAgreement()
             sharpens rather than fading — {judges.consistentBlindWins} of {judges.consistentTotal}{" "}
             surviving verdicts go the same way. <strong>Half the disagreement was the layout.</strong>
           </p>
-          <a href={`/research/${byId("judge-agreement")!.data.slug}`}>{byId("judge-agreement")!.data.title} →</a>
+          <a href={`/research/${byId("judge-agreement")!.data.slug}/`}>{byId("judge-agreement")!.data.title} →</a>
         </div>
       )
     }
@@ -180,7 +180,7 @@ const judges = judgeAgreement()
         ten mixed ones — natural length varies far more when the registers differ. Sentence-simplicity held across both
         and is the one to lean on.
       </p>
-      <a href={`/research/${byId("task-heterogeneity")!.data.slug}`}>{byId("task-heterogeneity")!.data.title} →</a>
+      <a href={`/research/${byId("task-heterogeneity")!.data.slug}/`}>{byId("task-heterogeneity")!.data.title} →</a>
     </div>
 
     <div class="result">
@@ -189,7 +189,7 @@ const judges = judgeAgreement()
         Re-run on Sonnet 5, the winning instruction still won, but moved length 12% where it moved Opus 41% — its
         uninstructed output was already a third shorter, so there was less to win.
       </p>
-      <a href={`/research/${byId("multi-model")!.data.slug}`}>{byId("multi-model")!.data.title} →</a>
+      <a href={`/research/${byId("multi-model")!.data.slug}/`}>{byId("multi-model")!.data.title} →</a>
     </div>
 
     <div class="result">
@@ -208,7 +208,7 @@ const judges = judgeAgreement()
       {
         studies.map((s) => (
           <li>
-            <a href={`/research/${s.data.slug}`}>{s.data.title}</a>
+            <a href={`/research/${s.data.slug}/`}>{s.data.title}</a>
             <p class="finding">{s.data.finding}</p>
             <p class="meta">
               run {s.data.run} · {s.data.date}
