@@ -135,6 +135,16 @@ describe("signposts", () => {
     expect(at(`Some words first.\n\n# Release status\n\n${bare}`).score).toBeGreaterThan(0.8)
   })
 
+  it("finds the opening title past front matter", () => {
+    expect(at(`---\ntitle: x\n---\n\n# Release status\n\n${bare}`).score).toBe(0)
+    expect(at(`+++\ntitle = "x"\n+++\n\n# Release status\n\n${bare}`).score).toBe(0)
+  })
+
+  it("leaves front matter and tables out of the count", () => {
+    expect(at(`+++\ntitle = "many extra words that are not prose at all"\n+++\n\n${headed}`).score).toBe(1)
+    expect(at(`${boldBullets}\n\n| a | b |\n| - | - |\n| many words in a cell | and more words here |`).score).toBe(1)
+  })
+
   it("does not count a block that is bold from end to end as a lead", () => {
     expect(at(facts.map((f) => `**${f}**`).join("\n\n")).score).toBe(0)
   })

@@ -98,6 +98,15 @@ describe("chat profile reads layout", () => {
     expect(chat(pair.picked, id)).toBeGreaterThan(chat(pair.other, id))
   })
 
+  it("does not let a bullet in front of each paragraph buy a pass for telegraphic prose", () => {
+    const raw = readFileSync(fileURLToPath(new URL("../../../fixtures/choppy-simplistic.md", import.meta.url)), "utf8")
+    const bulleted = raw
+      .split(/\n\s*\n/)
+      .map((block) => (block.startsWith("#") ? block : `- ${block.replace(/\n/g, "\n  ")}`))
+      .join("\n\n")
+    expect(chat(bulleted, "choppy-bulleted")).toBeLessThan(75)
+  })
+
   it("scores the same pairs alike on a profile that does not read layout", () => {
     const bold = pairs.filter((p) => p.form === "bold")
     expect(bold.length).toBeGreaterThan(0)

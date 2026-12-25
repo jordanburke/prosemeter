@@ -198,6 +198,15 @@ describe("grade-band proseFloor", () => {
     expect(at(choppyList, true).score).toBeLessThan(1)
   })
 
+  it("gives nothing for a bullet in front of choppy prose", () => {
+    expect(at(`- ${choppy}`, true).score).toBe(at(choppy, true).score)
+    const bulleted = choppy
+      .match(/(?:[^.]+\.\s*){1,4}/g)!
+      .map((chunk) => `- ${chunk.trim()}`)
+      .join("\n")
+    expect(at(`${bulleted}\n`, true).score).toBeLessThan(0.5)
+  })
+
   it("does not touch the hard side", () => {
     expect(at(dense, true).score).toBe(at(dense, false).score)
     expect(at(dense, true).score).toBeLessThan(1)

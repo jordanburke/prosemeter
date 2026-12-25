@@ -11,8 +11,10 @@
   plain list item, none for a bare paragraph. Default weight 0; `chat` weights it 0.06. Replies under
   30 words are skipped.
 - **`grade-band` takes `proseFloor: true`**, and `chat` sets it. A grade below the band is re-read
-  with headings left out and each list counted as one sentence, capped at the band floor. A list or
-  a heading no longer counts as choppy writing. Choppy prose with no lists scores as before.
+  with headings left out and each list counted as one sentence, plus any sentence past the first
+  inside an item, capped at the band floor. A list or a heading no longer counts as choppy writing.
+  Choppy prose scores as before, with or without a bullet in front of each paragraph. One short
+  sentence per bullet does read as a single serial sentence.
 - **`stats.running`** is new on every result: the prose counts behind that re-read.
 
 **Why**
@@ -24,6 +26,6 @@ words long, so they fix the direction of the effect, not its size.
 
 **What moves**
 
-Over the 596 answers in `eval/corpus`, the `chat` mean goes from 87.09 to 85.35. 416 answers lose 1
-to 5 points, 81 gain, 99 stay. A `chat` baseline taken before this release is not comparable to one
+Over the 596 answers in `eval/corpus`, the `chat` mean goes from 87.09 to 85.26. 424 answers lose 1
+to 5 points, 75 gain, 97 stay. A `chat` baseline taken before this release is not comparable to one
 taken after: re-take it.

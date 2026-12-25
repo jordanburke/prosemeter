@@ -30,9 +30,9 @@ export type DocumentStats = ProseCounts & {
   readonly listItems: number
   /**
    * The same prose counted as if its layout were written out as running text: heading text is left
-   * out, and each top-level list counts as one sentence however many items it holds. A list is a
-   * serial sentence set out down the page, and a heading is a label, so neither is evidence of
-   * choppy writing. `grade-band` reads this for its too-simple side when a profile asks it to.
+   * out, and each top-level list counts as one sentence plus any sentence past the first inside an
+   * item. A list is a serial sentence set out down the page, and a heading is a label, so neither
+   * is evidence of choppy writing; a paragraph with a bullet in front of it still is. `grade-band` reads this for its too-simple side when a profile asks it to.
    */
   readonly running: ProseCounts
 }

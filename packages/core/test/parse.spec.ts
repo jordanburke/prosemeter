@@ -63,6 +63,12 @@ describe("parse", () => {
     expect(d.stats.running.words).toBe(d.stats.words - 3)
   })
 
+  it("counts every sentence past the first inside a list item", () => {
+    const d = doc("- It ran. It ate. It slept.\n- It woke.\n  - It ran again. It ate again.\n")
+    expect(d.stats.sentences).toBe(6)
+    expect(d.stats.running.sentences).toBe(4)
+  })
+
   it("matches the plain counts when there is no layout", () => {
     const d = doc("One plain sentence here. Then another one follows it.\n")
     const { words, sentences, characters, syllables, complexWords } = d.stats

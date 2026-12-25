@@ -44,24 +44,42 @@ const spanOf = (node: MdastNode): Span | undefined => {
   return start === undefined || end === undefined ? undefined : { start, end }
 }
 
-/** Where the headings and the top-level lists sit in the source, so nlcst nodes can be placed in them. */
-const layoutSpans = (
-  mdast: MdastRoot,
-): { readonly headings: ReadonlyArray<Span>; readonly lists: ReadonlyArray<Span> } => {
+type LayoutSpans = {
+  readonly headings: ReadonlyArray<Span>
+  /** Top-level lists only: a nested list is part of the list that holds it. */
+  readonly lists: ReadonlyArray<Span>
+  /** Every list item at any depth, in document order, so a nested item follows the item that holds it. */
+  readonly items: ReadonlyArray<Span>
+}
+
+/** Where the headings, lists and list items sit in the source, so nlcst nodes can be placed in them. */
+const layoutSpans = (mdast: MdastRoot): LayoutSpans => {
   const headings: Array<Span> = []
   const lists: Array<Span> = []
+  const items: Array<Span> = []
   visit(mdast, (node: MdastNode) => {
     if (node.type !== "heading" && node.type !== "list") return undefined
     const span = spanOf(node)
     if (span !== undefined) (node.type === "heading" ? headings : lists).push(span)
-    // A nested list is part of the list that holds it, and a heading holds no blocks.
+    if (node.type === "list") {
+      visit(node, "listItem", (item: MdastNode) => {
+        const itemSpan = spanOf(item)
+        if (itemSpan !== undefined) items.push(itemSpan)
+      })
+    }
     return SKIP
   })
-  return { headings, lists }
+  return { headings, lists, items }
 }
 
+const holds = (span: Span, offset: number): boolean => offset >= span.start && offset < span.end
+
 const indexIn = (spans: ReadonlyArray<Span>, offset: number | undefined): number =>
-  offset === undefined ? -1 : spans.findIndex((s) => offset >= s.start && offset < s.end)
+  offset === undefined ? -1 : spans.findIndex((s) => holds(s, offset))
+
+/** The innermost span holding the offset: with spans in document order, that is the last match. */
+const innermostIn = (spans: ReadonlyArray<Span>, offset: number | undefined): number =>
+  offset === undefined ? -1 : spans.findLastIndex((s) => holds(s, offset))
 
 const proseStats = (
   mdast: MdastRoot,
@@ -74,6 +92,7 @@ const proseStats = (
   const acc = { words: 0, sentences: 0, paragraphs: 0, characters: 0, syllables: 0, complexWords: 0 }
   const running = { words: 0, sentences: 0, characters: 0, syllables: 0, complexWords: 0 }
   const listsSeen = new Set<number>()
+  const itemsSeen = new Set<number>()
   visit(nlcst, (node: NlcstNode) => {
     const offset = node.position?.start.offset
     if (node.type === "WordNode") {
@@ -95,11 +114,17 @@ const proseStats = (
       acc.sentences += 1
       if (indexIn(spans.headings, offset) !== -1) return
       const list = indexIn(spans.lists, offset)
-      if (list === -1) running.sentences += 1
-      else if (!listsSeen.has(list)) {
-        listsSeen.add(list)
+      if (list === -1) {
         running.sentences += 1
+        return
       }
+      // A list is one serial sentence: each item's first sentence is a clause of it. Any further
+      // sentence inside an item is prose like any other, so bulleting a paragraph changes nothing.
+      const item = innermostIn(spans.items, offset)
+      const opensItem = item !== -1 && !itemsSeen.has(item)
+      if (opensItem) itemsSeen.add(item)
+      if (!opensItem || !listsSeen.has(list)) running.sentences += 1
+      listsSeen.add(list)
     } else if (node.type === "ParagraphNode") {
       acc.paragraphs += 1
     }

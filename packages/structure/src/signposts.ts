@@ -16,7 +16,9 @@
  *   text. A block that is bold from end to end is emphasis, not a lead.
  * - **0.5** for a plain list item. The bullet is a way in, and a weaker one than a lead that says
  *   what the item is about. Half is the midpoint, not a measured value.
- * - **0** for a bare paragraph.
+ * - **0** for a bare paragraph, and for a blockquote.
+ *
+ * Front matter, code, raw HTML and tables are left out of the count: they are not prose.
  *
  * Coarse on purpose, like `document-balance`. It does not judge whether a signpost is any good, so
  * one heading over a wall of text earns full marks here; `paragraph-length` and `section-length`
@@ -54,18 +56,22 @@ const leadParagraph = (item: ListItem): Paragraph | undefined => {
   return first?.type === "paragraph" ? first : undefined
 }
 
-const SILENT: ReadonlySet<RootContent["type"]> = new Set(["code", "html", "yaml", "thematicBreak", "definition"])
+/** Blocks that are not prose to find a way into: front matter, code, markup, rules, and tables. */
+const SILENT: ReadonlySet<string> = new Set(["code", "html", "yaml", "toml", "thematicBreak", "definition", "table"])
 
 /** The reply's top-level blocks in reading order; a list gives one block per item. */
 export const blocks = (mdast: Root): ReadonlyArray<Block> => {
   const out: Array<Block> = []
   let underHeading = false
-  mdast.children.forEach((node, index) => {
+  let opened = false
+  mdast.children.forEach((node) => {
+    if (SILENT.has(node.type)) return
+    const first = !opened
+    opened = true
     if (node.type === "heading") {
-      if (!(index === 0 && node.depth === 1)) underHeading = true
+      if (!(first && node.depth === 1)) underHeading = true
       return
     }
-    if (SILENT.has(node.type)) return
     const parts: ReadonlyArray<{ node: RootContent | ListItem; lead: boolean; bare: number }> =
       node.type === "list"
         ? node.children.map((item) => ({ node: item, lead: hasBoldLead(leadParagraph(item)), bare: LIST_ITEM_CREDIT }))

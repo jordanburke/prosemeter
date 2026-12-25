@@ -25,10 +25,15 @@
  * `proseFloor: true` measures the too-simple side on running prose. Every list item and every
  * heading counts as a sentence, so setting three facts out as a list read 1.3 to 1.5 grades lower
  * than the same words in one sentence, and on a reply already below the band that cost up to ten
- * points (`fixtures/layout-pairs.json`). With the option on, a grade below `lo` is re-read from `stats.running` (headings left
- * out, each list one sentence) and capped at `lo`: layout can stop counting as choppiness, and it
- * can never raise a grade into the hard side. Prose that is choppy with no lists is untouched, so
- * `choppy-simplistic.md` still fails. Only `chat` sets it.
+ * points (`fixtures/layout-pairs.json`). With the option on, a grade below `lo` is re-read from
+ * `stats.running` and capped at `lo`: headings are left out, and a list counts as one sentence plus
+ * any sentence past the first inside an item. Layout stops counting as choppiness, and it can never
+ * raise a grade into the hard side. Only `chat` sets it.
+ *
+ * What it guards and what it does not. Choppy prose scores the same with or without bullets in
+ * front of its paragraphs, so `choppy-simplistic.md` still fails either way. One short sentence per
+ * bullet does read as a single serial sentence; that is the rule, not a leak, and a reply written
+ * that way is a list.
  *
  * The floor is separately load-bearing, and for a reason that does survive: `sentence-simplicity`
  * counts *hard* sentences, so it is blind to triviality by construction. It rated 26 of the 57
