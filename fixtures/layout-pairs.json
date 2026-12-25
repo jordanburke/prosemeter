@@ -1,0 +1,82 @@
+{
+  "note": "Eleven pairs of made-up chat replies, 30 to 60 words each. Both versions of a pair state the same facts in the same words, as far as the layout allows. `form` names the one thing `picked` has and `other` lacks: list (a list against a paragraph), bold (a bold lead on each bullet against plain bullets), heading (question headings against none). One reader picked blind, with the order shuffled, on 2026-12-24 and 2026-12-25, and chose `picked` in all eleven. They show which way layout pulls, not by how much.",
+  "pairs": [
+    {
+      "id": "before-upgrade",
+      "form": "list",
+      "question": "What do I need to do before upgrading?",
+      "picked": "Do three things before you upgrade:\n\n- Back up the database.\n- Stop the worker so no jobs run mid-upgrade.\n- Note the current version, in case you need to go back.\n\nThe upgrade itself takes about five minutes.",
+      "other": "Do three things before you upgrade. Back up the database, stop the worker so no jobs run mid-upgrade, and note the current version, in case you need to go back. The upgrade itself takes about five minutes."
+    },
+    {
+      "id": "file-storage",
+      "form": "list",
+      "question": "Where should we store the uploaded files?",
+      "picked": "Use object storage. The options compare like this:\n\n- Object storage: cheap, grows without limit, needs one new credential.\n- The database: no new parts, but backups grow large.\n- Local disk: fastest, but lost if the server is replaced.",
+      "other": "Use object storage. Of the options, object storage is cheap, grows without limit and needs one new credential, the database needs no new parts but its backups grow large, and local disk is fastest but is lost if the server is replaced."
+    },
+    {
+      "id": "deploy-steps",
+      "form": "list",
+      "question": "How do I deploy the fix?",
+      "picked": "Deploy it in three steps:\n\n- Merge the pull request.\n- Wait for the build to go green, about six minutes.\n- Press Deploy on the release page.\n\nThe fix is live a minute later.",
+      "other": "Deploy it in three steps. Merge the pull request, wait for the build to go green, which takes about six minutes, and press Deploy on the release page. The fix is live a minute later."
+    },
+    {
+      "id": "slow-dashboard",
+      "form": "list",
+      "question": "Why is the dashboard slow?",
+      "picked": "Three things slow it down:\n\n- It loads every order, not only this month's.\n- It fetches each customer's name in a separate call.\n- The chart redraws on every keystroke in the filter box.\n\nThe first one costs the most.",
+      "other": "Three things slow it down. It loads every order, not only this month's, it fetches each customer's name in a separate call, and the chart redraws on every keystroke in the filter box. The first one costs the most."
+    },
+    {
+      "id": "team-decided",
+      "form": "list",
+      "question": "What did the team decide?",
+      "picked": "The team decided three things:\n\n- Ship the import tool on the 14th.\n- Drop the CSV export from this release.\n- Have the docs lead own the migration guide.\n\nNothing else changed.",
+      "other": "The team decided three things. It will ship the import tool on the 14th, drop the CSV export from this release, and have the docs lead own the migration guide. Nothing else changed."
+    },
+    {
+      "id": "release-status",
+      "form": "bold",
+      "question": "Where does the release stand?",
+      "picked": "- **Built and tested.** All 212 tests pass on the release branch.\n- **Not yet deployed.** The deploy waits on your go.\n- **One risk.** The migration locks the orders table for about 30 seconds.",
+      "other": "- Built and tested. All 212 tests pass on the release branch.\n- Not yet deployed. The deploy waits on your go.\n- One risk. The migration locks the orders table for about 30 seconds."
+    },
+    {
+      "id": "which-queue",
+      "form": "bold",
+      "question": "Which queue should we use?",
+      "picked": "- **Use the database queue.** It needs no new service and handles our 200 jobs a day.\n- **Skip the hosted queue for now.** It costs $40 a month and adds a credential.\n- **Look again past 10,000 jobs a day.** That is where the database queue starts to lag.",
+      "other": "- Use the database queue. It needs no new service and handles our 200 jobs a day.\n- Skip the hosted queue for now. It costs $40 a month and adds a credential.\n- Look again past 10,000 jobs a day. That is where the database queue starts to lag."
+    },
+    {
+      "id": "outage",
+      "form": "bold",
+      "question": "What happened with last night's outage?",
+      "picked": "- **The site was down for 12 minutes.** It started at 2:10 and ended at 2:22.\n- **A full disk caused it.** Logs had filled the drive.\n- **It is fixed for now.** Old logs are cleared, and a daily cleanup starts tonight.",
+      "other": "- The site was down for 12 minutes. It started at 2:10 and ended at 2:22.\n- A full disk caused it. Logs had filled the drive.\n- It is fixed for now. Old logs are cleared, and a daily cleanup starts tonight."
+    },
+    {
+      "id": "build-tool",
+      "form": "heading",
+      "question": "Should we move to the new build tool?",
+      "picked": "## Should we move?\n\nYes, after this release. The new tool cuts build time from four minutes to one.\n\n## What does it cost?\n\nAbout a day of work. Two plugins need replacing, and the CI config needs one new line.",
+      "other": "Yes, after this release. The new tool cuts build time from four minutes to one.\n\nAbout a day of work. Two plugins need replacing, and the CI config needs one new line."
+    },
+    {
+      "id": "staging-db",
+      "form": "heading",
+      "question": "Can I delete the staging database?",
+      "picked": "## Is it safe?\n\nYes. Nothing has read from it since the move on the 3rd, and a backup from that day is kept.\n\n## What do you lose?\n\nOnly test data. Rebuilding it takes about ten minutes with the seed script.",
+      "other": "Yes. Nothing has read from it since the move on the 3rd, and a backup from that day is kept.\n\nOnly test data. Rebuilding it takes about ten minutes with the seed script."
+    },
+    {
+      "id": "bill-up",
+      "form": "heading",
+      "question": "Why did the bill go up?",
+      "picked": "## What changed?\n\nStorage doubled in March. The new image uploads account for nearly all of it.\n\n## What can we do?\n\nResize images on upload. That would cut storage by about 70% and the bill by about $90 a month.",
+      "other": "Storage doubled in March. The new image uploads account for nearly all of it.\n\nResize images on upload. That would cut storage by about 70% and the bill by about $90 a month."
+    }
+  ]
+}

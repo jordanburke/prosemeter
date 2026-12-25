@@ -14,6 +14,7 @@ import { headingHierarchyProvider } from "../src/heading-hierarchy"
 import { paragraphLengthProvider } from "../src/paragraph-length"
 import { sectionLengthProvider } from "../src/section-length"
 import { sections } from "../src/sections"
+import { signpostsProvider } from "../src/signposts"
 
 const doc = (raw: string, format: DocumentFormat = "markdown"): ParsedDocument =>
   parse(raw, format).fold(
@@ -99,5 +100,62 @@ describe("document-balance", () => {
       settings({ maxLinksPer1000: 40 }),
     )
     expect(result.findings.some((f) => f.message.includes("link density"))).toBe(true)
+  })
+})
+
+describe("signposts", () => {
+  const facts = [
+    "Built and tested. All 212 tests pass on the release branch.",
+    "Not yet deployed. The deploy waits on your go.",
+    "One risk. The migration locks the orders table for about 30 seconds.",
+  ]
+  const bare = facts.join("\n\n")
+  const bullets = facts.map((f) => `- ${f}`).join("\n")
+  const boldBullets = facts.map((f) => `- **${f.replace(". ", ".** ")}`).join("\n")
+  const headed = facts.map((f) => `## What about this part?\n\n${f}`).join("\n\n")
+  const at = (raw: string): DimensionResult => run(signpostsProvider, doc(`${raw}\n`))
+
+  it("gives bare paragraphs nothing and says what to do", () => {
+    const result = at(bare)
+    expect(result.score).toBe(0)
+    expect(result.findings).toHaveLength(1)
+    expect(result.findings[0]?.hint).toContain("heading")
+    expect(result.findings[0]?.severity).toBe("info")
+  })
+
+  it("gives plain bullets half, and bold leads or headings full marks", () => {
+    expect(at(bullets).score).toBeCloseTo(0.5)
+    expect(at(boldBullets).score).toBe(1)
+    expect(at(headed).score).toBe(1)
+    expect(at(headed).findings).toHaveLength(0)
+  })
+
+  it("does not count an opening title as a signpost", () => {
+    expect(at(`# Release status\n\n${bare}`).score).toBe(0)
+    expect(at(`Some words first.\n\n# Release status\n\n${bare}`).score).toBeGreaterThan(0.8)
+  })
+
+  it("finds the opening title past front matter", () => {
+    expect(at(`---\ntitle: x\n---\n\n# Release status\n\n${bare}`).score).toBe(0)
+    expect(at(`+++\ntitle = "x"\n+++\n\n# Release status\n\n${bare}`).score).toBe(0)
+  })
+
+  it("leaves front matter and tables out of the count", () => {
+    expect(at(`+++\ntitle = "many extra words that are not prose at all"\n+++\n\n${headed}`).score).toBe(1)
+    expect(at(`${boldBullets}\n\n| a | b |\n| - | - |\n| many words in a cell | and more words here |`).score).toBe(1)
+  })
+
+  it("does not count a block that is bold from end to end as a lead", () => {
+    expect(at(facts.map((f) => `**${f}**`).join("\n\n")).score).toBe(0)
+  })
+
+  it("leaves code out of the count", () => {
+    expect(at(`${boldBullets}\n\n\`\`\`sh\npnpm release and many other words that are code\n\`\`\``).score).toBe(1)
+  })
+
+  it("skips a reply too short to need signposts, plaintext, and a disabled rule", () => {
+    expect(at("Yes, delete it. Nothing on it is missing from main.").skipped.isSome()).toBe(true)
+    expect(run(signpostsProvider, doc(bare, "plaintext")).skipped.isSome()).toBe(true)
+    expect(run(signpostsProvider, doc(bare), settings({}, [["signposts", "off"]])).skipped.isSome()).toBe(true)
   })
 })

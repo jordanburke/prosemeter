@@ -22,15 +22,29 @@
  * grade 25.8) floor-only scores a perfect 100 and collapses the calibration spread from 44 points
  * to 21. Do not infer a guard rail is useless from a population that never hits it.
  *
+ * `proseFloor: true` measures the too-simple side on running prose. Every list item and every
+ * heading counts as a sentence, so setting three facts out as a list read 1.3 to 1.5 grades lower
+ * than the same words in one sentence, and on a reply already below the band that cost up to ten
+ * points (`fixtures/layout-pairs.json`). With the option on, a grade below `lo` is re-read from
+ * `stats.running` and capped at `lo`: headings are left out, and a list counts as one sentence plus
+ * any sentence past the first inside an item. Layout stops counting as choppiness, and it can never
+ * raise a grade into the hard side. Only `chat` sets it.
+ *
+ * What it guards and what it does not. Choppy prose scores the same with or without bullets in
+ * front of its paragraphs, so `choppy-simplistic.md` still fails either way. One short sentence per
+ * bullet does read as a single serial sentence; that is the rule, not a leak, and a reply written
+ * that way is a list.
+ *
  * The floor is separately load-bearing, and for a reason that does survive: `sentence-simplicity`
  * counts *hard* sentences, so it is blind to triviality by construction. It rated 26 of the 57
  * sub-grade-7 answers a perfect 100.
  */
 
-import type { DimensionProvider, DimensionResult } from "@prosemeter/core"
+import type { DimensionProvider, DimensionResult, DocumentStats, ProseCounts } from "@prosemeter/core"
 import { band } from "@prosemeter/core"
 import { None, Some, Try } from "functype"
 
+import type { Counts, GradeBreakdown } from "./formulas"
 import { gradeBreakdown } from "./formulas"
 
 const MIN_WORDS = 30
@@ -41,6 +55,28 @@ const KB = 0.25
 const fmt = (n: number): string => n.toFixed(1)
 
 export type BandDirection = "both" | "floor" | "ceiling"
+
+type Graded = { readonly grade: number; readonly breakdown: GradeBreakdown; readonly asRunningProse: boolean }
+
+const countsOf = (c: ProseCounts): Counts => ({
+  sentence: c.sentences,
+  word: c.words,
+  syllable: c.syllables,
+  complexWords: c.complexWords,
+  characters: c.characters,
+})
+
+/** The grade the band scores: the document as written, unless `proseFloor` lifts a too-simple read. */
+const graded = (stats: DocumentStats, lo: number, proseFloor: boolean): Graded => {
+  const breakdown = gradeBreakdown(countsOf(stats))
+  const asWritten = { grade: breakdown.pooledGrade, breakdown, asRunningProse: false }
+  if (!proseFloor || breakdown.pooledGrade >= lo) return asWritten
+  if (stats.running.words < MIN_WORDS || stats.running.sentences === 0) return asWritten
+  const running = gradeBreakdown(countsOf(stats.running)).pooledGrade
+  return running <= breakdown.pooledGrade
+    ? asWritten
+    : { grade: Math.min(lo, running), breakdown, asRunningProse: true }
+}
 
 const directionOf = (options: Readonly<Record<string, unknown>>): BandDirection =>
   options.direction === "floor" || options.direction === "ceiling" ? options.direction : "both"
@@ -65,14 +101,9 @@ export const gradeBandProvider: DimensionProvider = {
         }
       }
 
-      const g = gradeBreakdown({
-        sentence: doc.stats.sentences,
-        word: doc.stats.words,
-        syllable: doc.stats.syllables,
-        complexWords: doc.stats.complexWords,
-        characters: doc.stats.characters,
-      })
       const { lo, hi } = settings.gradeBand
+      const read = graded(doc.stats, lo, settings.options.proseFloor === true)
+      const g = read.breakdown
       const direction = directionOf(settings.options)
       const [bLo, bHi] = boundsFor(direction, lo, hi)
       const bandLabel =
@@ -80,12 +111,13 @@ export const gradeBandProvider: DimensionProvider = {
 
       return {
         id: "grade-band",
-        score: band(g.pooledGrade, bLo, bHi, KB),
+        score: band(read.grade, bLo, bHi, KB),
         weight: settings.weight,
         detail:
           `pooled grade ${fmt(g.pooledGrade)} vs band ${bandLabel} ` +
           `(FK ${fmt(g.fleschKincaid)}, Fog ${fmt(g.gunningFog)}, SMOG ${fmt(g.smog)}, ` +
-          `CL ${fmt(g.colemanLiau)}, ARI ${fmt(g.ari)}); Flesch Reading Ease ${fmt(g.readingEase)}`,
+          `CL ${fmt(g.colemanLiau)}, ARI ${fmt(g.ari)}); Flesch Reading Ease ${fmt(g.readingEase)}` +
+          (read.asRunningProse ? `; lists and headings read as running prose: grade ${fmt(read.grade)}` : ""),
         findings: [],
         skipped: None(),
       }

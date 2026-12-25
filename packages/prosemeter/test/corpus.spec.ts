@@ -73,3 +73,50 @@ describe("chat profile calibration", () => {
     expect(choppy()).toBeLessThan(75)
   })
 })
+
+/**
+ * Same words, different layout. One reader picked blind between the two versions of each pair and
+ * chose the laid-out one every time; before `signposts` and `proseFloor` the score sided with the
+ * reader on 2 of the 11. The pairs are made-up and short, so this freezes the direction only.
+ */
+describe("chat profile reads layout", () => {
+  type Pair = { readonly id: string; readonly form: string; readonly picked: string; readonly other: string }
+  const pairs = (
+    JSON.parse(
+      readFileSync(fileURLToPath(new URL("../../../fixtures/layout-pairs.json", import.meta.url)), "utf8"),
+    ) as { readonly pairs: ReadonlyArray<Pair> }
+  ).pairs
+  const chat = (raw: string, target: string): number =>
+    score(raw, { profile: "chat", format: "markdown", target }).fold(
+      (err) => {
+        throw new Error(`score failed for ${target}: ${JSON.stringify(err)}`)
+      },
+      (r) => r.score,
+    )
+
+  it.each(pairs.map((p) => [p.form, p.id, p] as const))("sides with the reader on %s pair %s", (_form, id, pair) => {
+    expect(chat(pair.picked, id)).toBeGreaterThan(chat(pair.other, id))
+  })
+
+  it("does not let a bullet in front of each paragraph buy a pass for telegraphic prose", () => {
+    const raw = readFileSync(fileURLToPath(new URL("../../../fixtures/choppy-simplistic.md", import.meta.url)), "utf8")
+    const bulleted = raw
+      .split(/\n\s*\n/)
+      .map((block) => (block.startsWith("#") ? block : `- ${block.replace(/\n/g, "\n  ")}`))
+      .join("\n\n")
+    expect(chat(bulleted, "choppy-bulleted")).toBeLessThan(75)
+  })
+
+  it("scores the same pairs alike on a profile that does not read layout", () => {
+    const bold = pairs.filter((p) => p.form === "bold")
+    expect(bold.length).toBeGreaterThan(0)
+    bold.forEach((p) => {
+      const plain = (raw: string): number =>
+        score(raw, { profile: "plain", format: "markdown" }).fold(
+          () => -1,
+          (r) => r.score,
+        )
+      expect(plain(p.picked)).toBe(plain(p.other))
+    })
+  })
+})

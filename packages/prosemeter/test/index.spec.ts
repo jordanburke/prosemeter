@@ -19,7 +19,8 @@ describe("library API", () => {
         expect(ids).toContain("active-voice")
         expect(ids).toContain("heading-hierarchy")
         expect(ids).toContain("lexical-diversity")
-        expect(ids.length).toBe(15)
+        expect(ids).toContain("signposts")
+        expect(ids.length).toBe(16)
         expect(result.version).toBeTruthy()
       },
     )

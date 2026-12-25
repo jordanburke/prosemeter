@@ -1,6 +1,6 @@
 # @prosemeter/structure
 
-prosemeter structure dimensions — heading hierarchy, section/paragraph length, document balance
+prosemeter structure dimensions — heading hierarchy, section/paragraph length, document balance, signposts
 
 Part of [prosemeter](https://github.com/jordanburke/prosemeter) — a deterministic
 scoring and feedback-loop layer for prose. See the

@@ -22,7 +22,7 @@ describe("scoreTextHandler", () => {
   it("returns a ScoreResult JSON string", () => {
     const parsed = JSON.parse(scoreTextHandler({ text: SAMPLE, profile: "readme" })) as ScoreResultJSON
     expect(typeof parsed.score).toBe("number")
-    expect(parsed.dimensions.length).toBe(15)
+    expect(parsed.dimensions.length).toBe(16)
     expect(parsed.profile).toBe("readme")
   })
 

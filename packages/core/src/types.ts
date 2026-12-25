@@ -10,20 +10,31 @@ import type { Root as NlcstRoot } from "nlcst"
 
 export type DocumentFormat = "markdown" | "plaintext"
 
-/** Document-wide counts, computed once by the parser and shared by every dimension. */
-export type DocumentStats = {
+/** The counts every readability formula is fed. */
+export type ProseCounts = {
   readonly words: number
   readonly sentences: number
-  readonly paragraphs: number
   /** Letters and digits only — the "character" input Coleman-Liau and ARI expect. */
   readonly characters: number
   readonly syllables: number
   /** Words of 3+ syllables, excluding likely proper nouns (Gunning Fog / SMOG convention). */
   readonly complexWords: number
+}
+
+/** Document-wide counts, computed once by the parser and shared by every dimension. */
+export type DocumentStats = ProseCounts & {
+  readonly paragraphs: number
   readonly headings: ReadonlyArray<{ readonly depth: number; readonly text: string; readonly line: number }>
   readonly codeBlocks: number
   readonly links: number
   readonly listItems: number
+  /**
+   * The same prose counted as if its layout were written out as running text: heading text is left
+   * out, and each top-level list counts as one sentence plus any sentence past the first inside an
+   * item. A list is a serial sentence set out down the page, and a heading is a label, so neither
+   * is evidence of choppy writing; a paragraph with a bullet in front of it still is. `grade-band` reads this for its too-simple side when a profile asks it to.
+   */
+  readonly running: ProseCounts
 }
 
 /**

@@ -1,7 +1,7 @@
 {
   "name": "@prosemeter/structure",
   "version": "0.5.1",
-  "description": "prosemeter structure dimensions — heading hierarchy, section/paragraph length, document balance",
+  "description": "prosemeter structure dimensions — heading hierarchy, section/paragraph length, document balance, signposts",
   "keywords": [
     "prose",
     "structure",
