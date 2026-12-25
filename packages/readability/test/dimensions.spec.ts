@@ -149,3 +149,57 @@ describe("grade-band direction", () => {
     expect(at(dense, { direction: "sideways" }).score).toBeLessThan(1)
   })
 })
+
+/**
+ * Every list item and heading counts as a sentence, so the same words read lower as a list than as
+ * one serial sentence. `proseFloor` stops that counting as choppiness, and does nothing else.
+ */
+describe("grade-band proseFloor", () => {
+  const list =
+    "The team decided three things:\n\n- Ship the import tool on the 14th.\n" +
+    "- Drop the CSV export from this release.\n- Have the docs lead own the migration guide.\n\nNothing else changed.\n"
+  const paragraph =
+    "The team decided three things. It will ship the import tool on the 14th, drop the CSV export " +
+    "from this release, and have the docs lead own the migration guide. Nothing else changed.\n"
+  const choppy =
+    "The cat sat. The cat is big. The dog ran. It ate. They played. " +
+    "It was fun. The sun was out. They went home. They ate. They slept. It was late.\n"
+  const choppyList = `${choppy}\n- It ran.\n- It ate.\n`
+  const dense =
+    "The instantiation of a heterogeneous configuration necessitates comprehensive reconciliation:\n\n" +
+    "- notwithstanding the considerable computational overhead such reconciliation invariably introduces\n" +
+    "- across distributed deployment topologies of substantial architectural complexity indeed\n"
+
+  const at = (raw: string, proseFloor: boolean) =>
+    gradeBandProvider
+      .evaluate(parseDoc(raw), {
+        weight: 0.24,
+        gradeBand: { lo: 7, hi: 12 },
+        severities: new Map<string, Severity | "off">(),
+        options: { proseFloor },
+      })
+      .orThrow()
+
+  it("rates a list below the same words in a paragraph without it", () => {
+    expect(at(list, false).score).toBeLessThan(at(paragraph, false).score - 0.2)
+  })
+
+  it("rates the two within a few points of each other with it", () => {
+    expect(Math.abs(at(list, true).score - at(paragraph, true).score)).toBeLessThan(0.05)
+    expect(at(list, true).detail).toContain("read as running prose")
+  })
+
+  it("leaves prose that is choppy without lists alone", () => {
+    expect(at(choppy, true).score).toBe(at(choppy, false).score)
+    expect(at(choppy, true).score).toBeLessThan(0.5)
+  })
+
+  it("never lifts a grade past the floor, so a list cannot buy full marks for choppy prose around it", () => {
+    expect(at(choppyList, true).score).toBeLessThan(1)
+  })
+
+  it("does not touch the hard side", () => {
+    expect(at(dense, true).score).toBe(at(dense, false).score)
+    expect(at(dense, true).score).toBeLessThan(1)
+  })
+})

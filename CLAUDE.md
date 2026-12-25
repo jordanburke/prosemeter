@@ -14,7 +14,7 @@ It is a pnpm + Turborepo monorepo of seven packages, all released together on on
 | --- | --- |
 | `@prosemeter/core` | engine — parsing, dimension model, scoring math, profiles |
 | `@prosemeter/readability` | grade-band, sentence-simplicity |
-| `@prosemeter/structure` | heading hierarchy, section/paragraph length, document balance |
+| `@prosemeter/structure` | heading hierarchy, section/paragraph length, document balance, signposts |
 | `@prosemeter/style` | active voice, clarity, directness, concision, sentence variety |
 | `@prosemeter/vocabulary` | lexical diversity, terminology and spelling consistency, acronym definition |
 | `prosemeter` | batteries-included entry point + the `prosemeter` CLI |
@@ -95,6 +95,12 @@ a suggested threshold, and `dimensionOptions` passed through to the dimension.
 
 `chat` scores conversational agent replies. It zeroes `heading-hierarchy`, `section-length`,
 `document-balance`, and `acronym-definition`, because a chat reply has no document structure.
+
+`chat` is also the only profile that reads layout. `signposts` credits headings, bold leads and
+lists, and `grade-band` runs with `proseFloor`, so a list or a heading is not counted as choppy
+writing. Both came from 11 blind same-words pairs (`fixtures/layout-pairs.json`) where the score
+sided with the reader on 2; `corpus.spec.ts` holds it to all 11. The pairs are made-up and short, so
+they fix the direction of the effect, not its size.
 
 ### Style dimensions and ignore lists
 

@@ -135,6 +135,10 @@ export const PROFILES: Readonly<Record<string, Profile>> = {
       // that, and it now separates the calibration pair correctly (clear 80, jargon 41).
       // Also up: the direct guard against buying grade-band with telegraphic monotone sentences.
       "sentence-variety": 0.06,
+      // Layout a reader can find their way in by: headings, bold leads, lists. Off everywhere else.
+      // Held at the smallest "up" weight: the picks behind it are 11 made-up pairs of 30–60 words
+      // (fixtures/layout-pairs.json), which show the direction and not the size.
+      signposts: 0.06,
       // Off — document-shaped dimensions that a conversational turn cannot satisfy. Bold labels are
       // correct in a terminal reply, replies have no sections or link budget, and acronym-definition
       // over a 1–2 acronym denominator is a coin flip that swamps the real signal.
@@ -145,7 +149,10 @@ export const PROFILES: Readonly<Record<string, Profile>> = {
     },
     rules: {},
     thresholdDefault: 75,
-    dimensionOptions: {},
+    dimensionOptions: {
+      // A list or a heading is layout, not choppy writing. See grade-band's `proseFloor`.
+      "grade-band": { proseFloor: true },
+    },
   },
 }
 

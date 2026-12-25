@@ -29,6 +29,7 @@ const result = (score: number, findings: ReadonlyArray<Finding>, dimScore = scor
     codeBlocks: 0,
     links: 0,
     listItems: 0,
+    running: { words: 100, sentences: 10, characters: 400, syllables: 150, complexWords: 10 },
   },
   dimensions: [{ id: "sentence-simplicity", score: dimScore, weight: 0.1, detail: "", findings, skipped: None() }],
   version: "0.1.0",
