@@ -27,13 +27,18 @@
  * than the same words in one sentence, and on a reply already below the band that cost up to ten
  * points (`fixtures/layout-pairs.json`). With the option on, a grade below `lo` is re-read from
  * `stats.running` and capped at `lo`: headings are left out, and a list counts as one sentence plus
- * any sentence past the first inside an item. Layout stops counting as choppiness, and it can never
+ * any sentence past the first inside an item, plus one for each item past the fifth. Layout stops counting as choppiness, and it can never
  * raise a grade into the hard side. Only `chat` sets it.
  *
- * What it guards and what it does not. Choppy prose scores the same with or without bullets in
- * front of its paragraphs, so `choppy-simplistic.md` still fails either way. One short sentence per
- * bullet does read as a single serial sentence; that is the rule, not a leak, and a reply written
- * that way is a list.
+ * What it guards. A serial sentence holds five items, and an item past the fifth is a sentence like
+ * any other. So `choppy-simplistic.md` fails as paragraphs, with a bullet in front of each
+ * paragraph, and as one list with a bullet in front of each sentence. Without the cap that last
+ * form read as a single long sentence and scored 95.
+ *
+ * What it does not guard, and what it costs. The cap counts items per list, so the same choppy
+ * sentences cut into lists of five under headings still pass (81). And a real list of six or more
+ * short items is no longer fully lifted: a seven-item checklist that scored 77 scores 66. No reader
+ * has yet picked between a long list and its paragraph; the pairs stop at three items.
  *
  * The floor is separately load-bearing, and for a reason that does survive: `sentence-simplicity`
  * counts *hard* sentences, so it is blind to triviality by construction. It rated 26 of the 57

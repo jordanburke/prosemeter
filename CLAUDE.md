@@ -98,7 +98,8 @@ a suggested threshold, and `dimensionOptions` passed through to the dimension.
 
 `chat` is also the only profile that reads layout. `signposts` credits headings, bold leads and
 lists, and `grade-band` runs with `proseFloor`, so a list or a heading is not counted as choppy
-writing. Both came from 11 blind same-words pairs (`fixtures/layout-pairs.json`) where the score
+writing. A list counts as one sentence for its first five items only, so a bullet in front of every
+sentence does not hide choppy prose. Both came from 11 blind same-words pairs (`fixtures/layout-pairs.json`) where the score
 sided with the reader on 2; `corpus.spec.ts` holds it to all 11. The pairs are made-up and short, so
 they fix the direction of the effect, not its size.
 

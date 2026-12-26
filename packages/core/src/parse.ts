@@ -81,6 +81,12 @@ const indexIn = (spans: ReadonlyArray<Span>, offset: number | undefined): number
 const innermostIn = (spans: ReadonlyArray<Span>, offset: number | undefined): number =>
   offset === undefined ? -1 : spans.findLastIndex((s) => holds(s, offset))
 
+/**
+ * How many list items one serial sentence holds. Every list a reader picked in
+ * `fixtures/layout-pairs.json` has three; five is as far as a sentence listing things reads as one.
+ */
+const SERIAL_ITEMS = 5
+
 const proseStats = (
   mdast: MdastRoot,
   nlcst: NlcstRoot,
@@ -91,8 +97,8 @@ const proseStats = (
   const spans = layoutSpans(mdast)
   const acc = { words: 0, sentences: 0, paragraphs: 0, characters: 0, syllables: 0, complexWords: 0 }
   const running = { words: 0, sentences: 0, characters: 0, syllables: 0, complexWords: 0 }
-  const listsSeen = new Set<number>()
   const itemsSeen = new Set<number>()
+  const itemsOpened = new Map<number, number>()
   visit(nlcst, (node: NlcstNode) => {
     const offset = node.position?.start.offset
     if (node.type === "WordNode") {
@@ -120,11 +126,18 @@ const proseStats = (
       }
       // A list is one serial sentence: each item's first sentence is a clause of it. Any further
       // sentence inside an item is prose like any other, so bulleting a paragraph changes nothing.
+      // The serial sentence holds SERIAL_ITEMS items and no more: an item past that opens a sentence
+      // of its own, so one long list of short sentences still reads as short sentences.
       const item = innermostIn(spans.items, offset)
       const opensItem = item !== -1 && !itemsSeen.has(item)
-      if (opensItem) itemsSeen.add(item)
-      if (!opensItem || !listsSeen.has(list)) running.sentences += 1
-      listsSeen.add(list)
+      if (!opensItem) {
+        running.sentences += 1
+        return
+      }
+      itemsSeen.add(item)
+      const opened = itemsOpened.get(list) ?? 0
+      itemsOpened.set(list, opened + 1)
+      if (opened === 0 || opened >= SERIAL_ITEMS) running.sentences += 1
     } else if (node.type === "ParagraphNode") {
       acc.paragraphs += 1
     }

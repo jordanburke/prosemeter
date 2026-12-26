@@ -107,6 +107,34 @@ describe("chat profile reads layout", () => {
     expect(chat(bulleted, "choppy-bulleted")).toBeLessThan(75)
   })
 
+  it("does not let a bullet in front of each sentence buy a pass either", () => {
+    const raw = readFileSync(fileURLToPath(new URL("../../../fixtures/choppy-simplistic.md", import.meta.url)), "utf8")
+    const sentences = raw
+      .replace(/^#.*\n/, "")
+      .replace(/\s+/g, " ")
+      .trim()
+      .split(/(?<=\.) /)
+    const bulleted = `# The Cat\n\n${sentences.map((s) => `- ${s}`).join("\n")}\n`
+    expect(sentences.length).toBeGreaterThan(20)
+    expect(chat(bulleted, "choppy-one-per-bullet")).toBeLessThan(75)
+  })
+
+  // The cost of the five-item cap, on record: no reader has picked between a long list and its
+  // paragraph, so a real seven-item checklist gets only part of the lift a three-item list gets.
+  it("lifts a list of seven short items only in part", () => {
+    const steps = ["Run the full test suite.", "Read the change log.", "Bump the version.", "Tag the commit."]
+    const more = ["Push the tag.", "Watch the publish run.", "Install it clean."]
+    const reply = (items: ReadonlyArray<string>): string =>
+      `Before the release, check each of these:\n\n${items.map((s) => `- ${s}`).join("\n")}\n\nTell the team when it is done.\n`
+    const gradeBand = (text: string): number =>
+      score(text, { profile: "chat", format: "markdown", target: "checklist" })
+        .map((r) => r.dimensions.find((d) => d.id === "grade-band")?.score ?? -1)
+        .orElse(-1)
+    const five = gradeBand(reply([...steps, "Push the tag and watch the publish run, then install it clean."]))
+    // Without the cap the two sit 0.02 apart; with it, 0.14.
+    expect(five - gradeBand(reply([...steps, ...more]))).toBeGreaterThan(0.1)
+  })
+
   it("scores the same pairs alike on a profile that does not read layout", () => {
     const bold = pairs.filter((p) => p.form === "bold")
     expect(bold.length).toBeGreaterThan(0)

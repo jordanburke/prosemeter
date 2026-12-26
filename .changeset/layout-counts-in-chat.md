@@ -12,9 +12,11 @@
   30 words are skipped.
 - **`grade-band` takes `proseFloor: true`**, and `chat` sets it. A grade below the band is re-read
   with headings left out and each list counted as one sentence, plus any sentence past the first
-  inside an item, capped at the band floor. A list or a heading no longer counts as choppy writing.
-  Choppy prose scores as before, with or without a bullet in front of each paragraph. One short
-  sentence per bullet does read as a single serial sentence.
+  inside an item and any item past the fifth, capped at the band floor. A list or a heading no
+  longer counts as choppy writing. Choppy prose still does, with a bullet in front of each paragraph
+  or as one long list with a bullet in front of each sentence. Two limits: the five is counted per
+  list, so choppy sentences cut into several short lists still pass, and a real list of six or more
+  short items gets only part of the lift.
 - **`stats.running`** is new on every result: the prose counts behind that re-read.
 
 **Why**
