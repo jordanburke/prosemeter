@@ -119,6 +119,22 @@ describe("chat profile reads layout", () => {
     expect(chat(bulleted, "choppy-one-per-bullet")).toBeLessThan(75)
   })
 
+  // The cost of the five-item cap, on record: no reader has picked between a long list and its
+  // paragraph, so a real seven-item checklist gets only part of the lift a three-item list gets.
+  it("lifts a list of seven short items only in part", () => {
+    const steps = ["Run the full test suite.", "Read the change log.", "Bump the version.", "Tag the commit."]
+    const more = ["Push the tag.", "Watch the publish run.", "Install it clean."]
+    const reply = (items: ReadonlyArray<string>): string =>
+      `Before the release, check each of these:\n\n${items.map((s) => `- ${s}`).join("\n")}\n\nTell the team when it is done.\n`
+    const gradeBand = (text: string): number =>
+      score(text, { profile: "chat", format: "markdown", target: "checklist" })
+        .map((r) => r.dimensions.find((d) => d.id === "grade-band")?.score ?? -1)
+        .orElse(-1)
+    expect(gradeBand(reply([...steps, ...more]))).toBeLessThan(
+      gradeBand(reply([...steps, "Push the tag and watch the publish run, then install it clean."])),
+    )
+  })
+
   it("scores the same pairs alike on a profile that does not read layout", () => {
     const bold = pairs.filter((p) => p.form === "bold")
     expect(bold.length).toBeGreaterThan(0)

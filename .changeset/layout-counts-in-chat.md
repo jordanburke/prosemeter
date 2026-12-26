@@ -14,7 +14,9 @@
   with headings left out and each list counted as one sentence, plus any sentence past the first
   inside an item and any item past the fifth, capped at the band floor. A list or a heading no
   longer counts as choppy writing. Choppy prose still does, with a bullet in front of each paragraph
-  or in front of each sentence.
+  or as one long list with a bullet in front of each sentence. Two limits: the five is counted per
+  list, so choppy sentences cut into several short lists still pass, and a real list of six or more
+  short items gets only part of the lift.
 - **`stats.running`** is new on every result: the prose counts behind that re-read.
 
 **Why**

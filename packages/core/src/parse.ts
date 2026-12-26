@@ -127,7 +127,7 @@ const proseStats = (
       // A list is one serial sentence: each item's first sentence is a clause of it. Any further
       // sentence inside an item is prose like any other, so bulleting a paragraph changes nothing.
       // The serial sentence holds SERIAL_ITEMS items and no more: an item past that opens a sentence
-      // of its own, so putting every sentence of a reply on its own bullet changes nothing either.
+      // of its own, so one long list of short sentences still reads as short sentences.
       const item = innermostIn(spans.items, offset)
       const opensItem = item !== -1 && !itemsSeen.has(item)
       if (!opensItem) {
