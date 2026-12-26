@@ -1,5 +1,16 @@
 # prosemeter
 
+## 0.6.0
+
+### Patch Changes
+
+- Updated dependencies [5ca8bb0]
+  - @prosemeter/core@0.6.0
+  - @prosemeter/readability@0.6.0
+  - @prosemeter/structure@0.6.0
+  - @prosemeter/style@0.6.0
+  - @prosemeter/vocabulary@0.6.0
+
 ## 0.5.1
 
 ### Patch Changes
