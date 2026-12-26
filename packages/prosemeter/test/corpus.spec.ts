@@ -107,6 +107,18 @@ describe("chat profile reads layout", () => {
     expect(chat(bulleted, "choppy-bulleted")).toBeLessThan(75)
   })
 
+  it("does not let a bullet in front of each sentence buy a pass either", () => {
+    const raw = readFileSync(fileURLToPath(new URL("../../../fixtures/choppy-simplistic.md", import.meta.url)), "utf8")
+    const sentences = raw
+      .replace(/^#.*\n/, "")
+      .replace(/\s+/g, " ")
+      .trim()
+      .split(/(?<=\.) /)
+    const bulleted = `# The Cat\n\n${sentences.map((s) => `- ${s}`).join("\n")}\n`
+    expect(sentences.length).toBeGreaterThan(20)
+    expect(chat(bulleted, "choppy-one-per-bullet")).toBeLessThan(75)
+  })
+
   it("scores the same pairs alike on a profile that does not read layout", () => {
     const bold = pairs.filter((p) => p.form === "bold")
     expect(bold.length).toBeGreaterThan(0)

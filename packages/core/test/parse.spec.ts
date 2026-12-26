@@ -69,6 +69,19 @@ describe("parse", () => {
     expect(d.stats.running.sentences).toBe(4)
   })
 
+  it("holds five items in a list's one sentence and counts each item past that", () => {
+    const items = (n: number): string => Array.from({ length: n }, (_, i) => `- Step ${i + 1} runs.`).join("\n")
+    expect(doc(items(5)).stats.running.sentences).toBe(1)
+    expect(doc(items(6)).stats.running.sentences).toBe(2)
+    expect(doc(items(12)).stats.running.sentences).toBe(8)
+    expect(doc(`${items(5)}\n\nThen wait.\n\n${items(5)}`).stats.running.sentences).toBe(3)
+  })
+
+  it("counts nested items toward the same list's five", () => {
+    const d = doc("- One.\n  - Two.\n  - Three.\n- Four.\n- Five.\n- Six.\n- Seven.\n")
+    expect(d.stats.running.sentences).toBe(3)
+  })
+
   it("matches the plain counts when there is no layout", () => {
     const d = doc("One plain sentence here. Then another one follows it.\n")
     const { words, sentences, characters, syllables, complexWords } = d.stats
