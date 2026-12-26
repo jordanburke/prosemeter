@@ -130,9 +130,9 @@ describe("chat profile reads layout", () => {
       score(text, { profile: "chat", format: "markdown", target: "checklist" })
         .map((r) => r.dimensions.find((d) => d.id === "grade-band")?.score ?? -1)
         .orElse(-1)
-    expect(gradeBand(reply([...steps, ...more]))).toBeLessThan(
-      gradeBand(reply([...steps, "Push the tag and watch the publish run, then install it clean."])),
-    )
+    const five = gradeBand(reply([...steps, "Push the tag and watch the publish run, then install it clean."]))
+    // Without the cap the two sit 0.02 apart; with it, 0.14.
+    expect(five - gradeBand(reply([...steps, ...more]))).toBeGreaterThan(0.1)
   })
 
   it("scores the same pairs alike on a profile that does not read layout", () => {
